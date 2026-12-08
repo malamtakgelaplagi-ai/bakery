@@ -14,6 +14,8 @@ import { FinancialReports } from './components/reports/FinancialReports';
 import { SettingsView } from './components/settings/SettingsView';
 import { GoogleSheetsManager } from './components/sheets/GoogleSheetsManager';
 import { WhatsAppBotManager } from './components/whatsapp/WhatsAppBotManager';
+import { BlogManager } from './components/articles/BlogManager';
+import { BlogArticlePage } from './components/customer/BlogSection';
 import { NewOrderModal } from './components/pos/NewOrderModal';
 import { NewProductionModal } from './components/production/NewProductionModal';
 import { CustomerHome } from './components/customer/CustomerHome';
@@ -59,19 +61,26 @@ const AppContent: React.FC = () => {
 
   // 1. If currently in Customer View Mode, render the public Storefront & Profile
   if (viewMode === 'customer') {
+    const articleSlug = window.location.pathname.startsWith('/artikel/')
+      ? window.location.pathname.slice('/artikel/'.length).replace(/\/$/, '')
+      : null;
     return (
       <>
-        <CustomerHome
-          onOpenLogin={() => setIsLoginModalOpen(true)}
-          onNavigateToDashboard={() => {
-            if (isManagementAuthenticated) {
-              setViewMode('management');
-            } else {
-              setIsLoginModalOpen(true);
-            }
-          }}
-          isManagementAuthenticated={isManagementAuthenticated}
-        />
+        {articleSlug ? (
+          <BlogArticlePage slug={articleSlug} />
+        ) : (
+          <CustomerHome
+            onOpenLogin={() => setIsLoginModalOpen(true)}
+            onNavigateToDashboard={() => {
+              if (isManagementAuthenticated) {
+                setViewMode('management');
+              } else {
+                setIsLoginModalOpen(true);
+              }
+            }}
+            isManagementAuthenticated={isManagementAuthenticated}
+          />
+        )}
 
         <ManagementLoginModal
           isOpen={isLoginModalOpen}
@@ -105,6 +114,8 @@ const AppContent: React.FC = () => {
         return <IngredientsList />;
       case 'customers':
         return <CustomerList />;
+      case 'articles':
+        return <BlogManager />;
       case 'whatsapp-bot':
       case 'whatsapp':
         return <WhatsAppBotManager onNavigateToPos={() => setActiveTab('pos')} />;

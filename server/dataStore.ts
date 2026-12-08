@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { Product, BusinessProfile, Order, Customer, WhatsAppSession } from '../src/types';
+import { Product, BusinessProfile, Order, Customer, WhatsAppSession, Article } from '../src/types';
 import {
   isMySQLConfigured,
   checkMySQLConnection,
@@ -23,6 +23,7 @@ export interface ServerDatabase {
   orders: Order[];
   customers: Customer[];
   whatsappSessions: WhatsAppSession[];
+  articles: Article[];
   auditLogs: Array<{
     id: string;
     timestamp: string;
@@ -317,6 +318,7 @@ class DataStore {
           orders: Array.isArray(parsed.orders) ? parsed.orders : [],
           customers: Array.isArray(parsed.customers) && parsed.customers.length > 0 ? parsed.customers : INITIAL_CUSTOMERS,
           whatsappSessions: Array.isArray(parsed.whatsappSessions) ? parsed.whatsappSessions : [],
+          articles: Array.isArray(parsed.articles) ? parsed.articles : [],
           auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : [],
         };
       }
@@ -330,6 +332,7 @@ class DataStore {
       orders: [],
       customers: INITIAL_CUSTOMERS,
       whatsappSessions: [],
+      articles: [],
       auditLogs: [
         {
           id: `log-${Date.now()}`,
@@ -357,6 +360,57 @@ class DataStore {
 
   public getBusinessProfile(): BusinessProfile {
     return this.db.businessProfile;
+  }
+
+  public getArticles(includeDrafts = false): Article[] {
+    return this.db.articles
+      .filter((article) => includeDrafts || article.status === 'published')
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+
+  public getPublishedArticleBySlug(slug: string): Article | undefined {
+    return this.db.articles.find((article) => article.slug === slug && article.status === 'published');
+  }
+
+  public createArticle(input: Omit<Article, 'id' | 'createdAt' | 'updatedAt'>): Article {
+    if (this.db.articles.some((article) => article.slug === input.slug)) {
+      throw new Error('Slug artikel sudah digunakan.');
+    }
+
+    const now = new Date().toISOString();
+    const article: Article = {
+      ...input,
+      id: `article-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      createdAt: now,
+      updatedAt: now,
+    };
+    this.db.articles.unshift(article);
+    this.saveDatabase(this.db);
+    return article;
+  }
+
+  public updateArticle(id: string, input: Omit<Article, 'id' | 'createdAt' | 'updatedAt'>): Article | null {
+    const index = this.db.articles.findIndex((article) => article.id === id);
+    if (index === -1) return null;
+    if (this.db.articles.some((article) => article.id !== id && article.slug === input.slug)) {
+      throw new Error('Slug artikel sudah digunakan.');
+    }
+
+    this.db.articles[index] = {
+      ...this.db.articles[index],
+      ...input,
+      updatedAt: new Date().toISOString(),
+    };
+    this.saveDatabase(this.db);
+    return this.db.articles[index];
+  }
+
+  public deleteArticle(id: string): boolean {
+    const index = this.db.articles.findIndex((article) => article.id === id);
+    if (index === -1) return false;
+    this.db.articles.splice(index, 1);
+    this.saveDatabase(this.db);
+    return true;
   }
 
   public updateBusinessProfile(patch: Partial<BusinessProfile>): BusinessProfile {
