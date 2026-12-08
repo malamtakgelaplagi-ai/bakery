@@ -108,6 +108,55 @@ async function startServer() {
     res.json(updated);
   });
 
+  // 3. Blog Articles
+  app.get('/api/articles', (req, res) => {
+    res.json(serverStore.getArticles(req.query.includeDrafts === 'true'));
+  });
+
+  app.get('/api/articles/slug/:slug', (req, res) => {
+    const article = serverStore.getPublishedArticleBySlug(req.params.slug);
+    if (!article) {
+      return res.status(404).json({ error: 'Artikel tidak ditemukan' });
+    }
+    res.json(article);
+  });
+
+  app.post('/api/articles', (req, res) => {
+    const body = req.body;
+    if (!isValidArticlePayload(body)) {
+      return res.status(400).json({ error: 'Judul, slug, dan isi artikel wajib diisi dengan format yang valid.' });
+    }
+    try {
+      const article = serverStore.createArticle(body);
+      res.status(201).json(article);
+    } catch (err) {
+      res.status(409).json({ error: err instanceof Error ? err.message : 'Gagal membuat artikel.' });
+    }
+  });
+
+  app.put('/api/articles/:id', (req, res) => {
+    const body = req.body;
+    if (!isValidArticlePayload(body)) {
+      return res.status(400).json({ error: 'Judul, slug, dan isi artikel wajib diisi dengan format yang valid.' });
+    }
+    try {
+      const article = serverStore.updateArticle(req.params.id, body);
+      if (!article) {
+        return res.status(404).json({ error: 'Artikel tidak ditemukan' });
+      }
+      res.json(article);
+    } catch (err) {
+      res.status(409).json({ error: err instanceof Error ? err.message : 'Gagal memperbarui artikel.' });
+    }
+  });
+
+  app.delete('/api/articles/:id', (req, res) => {
+    if (!serverStore.deleteArticle(req.params.id)) {
+      return res.status(404).json({ error: 'Artikel tidak ditemukan' });
+    }
+    res.sendStatus(204);
+  });
+
   // 3. Products Endpoints
   app.get('/api/products', (req, res) => {
     const activeOnly = req.query.status === 'active';
@@ -467,3 +516,31 @@ async function startServer() {
 startServer().catch((err) => {
   console.error('Failed to start server:', err);
 });
+
+function isValidArticlePayload(body: unknown): body is {
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  coverImage: string;
+  keywords: string;
+  seoTitle: string;
+  seoDescription: string;
+  status: 'draft' | 'published';
+} {
+  if (!body || typeof body !== 'object') return false;
+  const article = body as Record<string, unknown>;
+  const stringFields = ['title', 'slug', 'excerpt', 'content', 'coverImage', 'keywords', 'seoTitle', 'seoDescription'];
+  if (!stringFields.every((field) => typeof article[field] === 'string')) return false;
+  if (article.status !== 'draft' && article.status !== 'published') return false;
+  return (
+    (article.title as string).trim().length > 0 &&
+    (article.title as string).length <= 120 &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(article.slug as string) &&
+    (article.slug as string).length <= 160 &&
+    (article.content as string).trim().length > 0 &&
+    (article.content as string).length <= 50000 &&
+    (article.seoTitle as string).length <= 70 &&
+    (article.seoDescription as string).length <= 180
+  );
+}

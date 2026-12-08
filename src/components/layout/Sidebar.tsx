@@ -19,6 +19,7 @@ import {
   MoreHorizontal,
   FileSpreadsheet,
   MessageSquare,
+  FileText,
 } from 'lucide-react';
 import { useBakery } from '../../context/BakeryContext';
 
@@ -90,6 +91,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       id: 'customers',
       label: 'Pelanggan & CRM WA',
       icon: Users,
+      badge: null,
+    },
+    {
+      id: 'articles',
+      label: 'Artikel & SEO',
+      icon: FileText,
       badge: null,
     },
     {

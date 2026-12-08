@@ -9,6 +9,23 @@ export interface Unit {
   multiplierToBase: number; // e.g. 1 kg = 1000 g
 }
 
+export type ArticleStatus = 'draft' | 'published';
+
+export interface Article {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  coverImage: string;
+  keywords: string;
+  seoTitle: string;
+  seoDescription: string;
+  status: ArticleStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type IngredientCategory =
   | 'Bahan Utama'
   | 'Bahan Pengembang & Ragi'

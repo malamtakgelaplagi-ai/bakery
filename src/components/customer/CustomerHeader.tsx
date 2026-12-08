@@ -86,6 +86,13 @@ export const CustomerHeader: React.FC<CustomerHeaderProps> = ({
               <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-amber-500 transition-all duration-300 group-hover:w-full"></span>
             </a>
             <a
+              href="#artikel"
+              className="hover:text-amber-600 transition py-1 relative group"
+            >
+              Artikel
+              <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-amber-500 transition-all duration-300 group-hover:w-full"></span>
+            </a>
+            <a
               href="#lokasi"
               className="hover:text-amber-600 transition py-1 relative group"
             >
@@ -180,6 +187,13 @@ export const CustomerHeader: React.FC<CustomerHeaderProps> = ({
               className="px-3 py-2 rounded-lg hover:bg-amber-50 hover:text-amber-700 transition"
             >
               ⭐ Keunggulan
+            </a>
+            <a
+              href="#artikel"
+              onClick={() => setIsMobileNavOpen(false)}
+              className="px-3 py-2 rounded-lg hover:bg-amber-50 hover:text-amber-700 transition"
+            >
+              📖 Artikel & Tips
             </a>
             <a
               href="#lokasi"

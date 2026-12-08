@@ -7,6 +7,7 @@ import { CustomerHeader } from './CustomerHeader';
 import { ProductDetailModal } from './ProductDetailModal';
 import { CustomerCartDrawer, CartItem } from './CustomerCartDrawer';
 import { ManagementLoginModal } from './ManagementLoginModal';
+import { BlogSection } from './BlogSection';
 import {
   Sparkles,
   ShoppingBag,
@@ -570,6 +571,8 @@ export const CustomerHome: React.FC<CustomerHomeProps> = ({
             </div>
           </div>
         </section>
+
+        <BlogSection />
 
         {/* SECTION 3: KEUNGGULAN & TESTIMONI (#keunggulan) */}
         <section id="keunggulan" className="py-16 bg-stone-100/50 border-b border-stone-200">
